@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Казковий пейзаж</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: #172b45;
+}
+
+h1 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+canvas {
+    display: block;
+    margin: auto;
+    max-width: 100%;
+    height: auto;
+    border: 4px solid white;
+    border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Казковий пейзаж</h1>
+
+<canvas id="canvas" width="800" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let cloudMove = 0;
+let flagMove = 0;
+
+// Небо
+function drawSky() {
+    let gradient = ctx.createLinearGradient(0, 0, 0, 390);
+    gradient.addColorStop(0, "#0878c9");
+    gradient.addColorStop(1, "#b8e8ff");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 800, 600);
+}
+
+// Сонце
+function drawSun() {
+    let gradient = ctx.createRadialGradient(680, 90, 5, 680, 90, 85);
+    gradient.addColorStop(0, "#fff9a0");
+    gradient.addColorStop(0.5, "#ffdb45");
+    gradient.addColorStop(1, "rgba(255,220,50,0)");
+
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(680, 90, 85, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffdf42";
+    ctx.beginPath();
+    ctx.arc(680, 90, 35, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// Хмари
+function drawCloud(x, y, size) {
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.arc(x + size, y - 12, size * 1.2, 0, Math.PI * 2);
+    ctx.arc(x + size * 2, y, size, 0, Math.PI * 2);
+    ctx.arc(x + size * 3, y + 5, size * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// Гори
+function drawMountains() {
+    ctx.fillStyle = "#799bb2";
+    ctx.beginPath();
+    ctx.moveTo(0, 370);
+    ctx.lineTo(130, 190);
+    ctx.lineTo(270, 370);
+    ctx.lineTo(410, 175);
+    ctx.lineTo(570, 370);
+    ctx.lineTo(700, 220);
+    ctx.lineTo(800, 370);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#eefaff";
+
+    ctx.beginPath();
+    ctx.moveTo(95, 240);
+    ctx.lineTo(130, 190);
+    ctx.lineTo(170, 240);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(370, 225);
+    ctx.lineTo(410, 175);
+    ctx.lineTo(450, 225);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// Земля
+function drawGround() {
+    ctx.fillStyle = "#65b94b";
+    ctx.beginPath();
+    ctx.moveTo(0, 350);
+    ctx.bezierCurveTo(200, 310, 350, 390, 500, 345);
+    ctx.bezierCurveTo(650, 310, 730, 330, 800, 350);
+    ctx.lineTo(800, 600);
+    ctx.lineTo(0, 600);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#378b3c";
+    ctx.beginPath();
+    ctx.moveTo(0, 490);
+    ctx.quadraticCurveTo(400, 420, 800, 490);
+    ctx.lineTo(800, 600);
+    ctx.lineTo(0, 600);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// Дорога
+function drawRoad() {
+    ctx.fillStyle = "#c7a77d";
+    ctx.beginPath();
+    ctx.moveTo(350, 370);
+    ctx.lineTo(450, 370);
+    ctx.lineTo(650, 600);
+    ctx.lineTo(150, 600);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// Вежі замку
+function drawTower(x, y, size) {
+    // Башта
+    ctx.fillStyle = "#c4b49e";
+    ctx.fillRect(x, y, 65, 180);
+
+    // Зубці
+    ctx.fillStyle = "#a4937e";
+    for (let i = 0; i < 4; i++) {
+        ctx.fillRect(x + i * 18, y - 12, 12, 18);
+    }
+
+    // Дах
+    ctx.fillStyle = "#913f45";
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y);
+    ctx.lineTo(x + 32, y - size);
+    ctx.lineTo(x + 75, y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#652b30";
+    ctx.stroke();
+
+    // Прапор
+    if (size === 85) {
+        ctx.strokeStyle = "#49382b";
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x + 32, y - size);
+        ctx.lineTo(x + 32, y - size - 45);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e53935";
+        ctx.beginPath();
+        ctx.moveTo(x + 32, y - size - 45);
+        ctx.lineTo(x + 75 + flagMove, y - size - 35);
+        ctx.lineTo(x + 32, y - size - 20);
+        ctx.closePath();
+        ctx.fill();
+    }
+}
+
+// Замок
+function drawCastle() {
+    // Тінь
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(280, 270, 250, 155);
+
+    // Основна будівля
+    ctx.fillStyle = "#d1c2ad";
+    ctx.fillRect(275, 255, 250, 160);
+
+    // Зубці стіни
+    ctx.fillStyle = "#aa9985";
+    for (let x = 280; x < 520; x += 35) {
+        ctx.fillRect(x, 240, 20, 20);
+    }
+
+    // Башти
+    drawTower(245, 220, 65);
+    drawTower(490, 220, 65);
+    drawTower(367, 180, 85);
+
+    // Вікна
+    ctx.fillStyle = "#443a35";
+
+    ctx.fillRect(310, 290, 28, 42);
+    ctx.fillRect(460, 290, 28, 42);
+    ctx.fillRect(390, 275, 28, 42);
+
+    // Рамки вікон
+    ctx.strokeStyle = "#f6d78b";
+    ctx.lineWidth = 3;
+
+    ctx.strokeRect(310, 290, 28, 42);
+    ctx.strokeRect(460, 290, 28, 42);
+    ctx.strokeRect(390, 275, 28, 42);
+
+    // Ворота
+    ctx.fillStyle = "#54372b";
+    ctx.beginPath();
+    ctx.moveTo(370, 415);
+    ctx.lineTo(370, 365);
+    ctx.quadraticCurveTo(400, 325, 430, 365);
+    ctx.lineTo(430, 415);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#e3c9a4";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+}
+
+// Листяне дерево
+function drawTree(x, y, size) {
+    ctx.fillStyle = "#704323";
+    ctx.fillRect(x - 9, y, 18, size);
+
+    ctx.fillStyle = "#237d39";
+
+    ctx.beginPath();
+    ctx.arc(x, y - 25, size * 0.4, 0, Math.PI * 2);
+    ctx.arc(x - 25, y, size * 0.3, 0, Math.PI * 2);
+    ctx.arc(x + 25, y, size * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// Хвойне дерево
+function drawPine(x, y, size) {
+    ctx.fillStyle = "#704323";
+    ctx.fillRect(x - 6, y, 12, size / 2);
+
+    ctx.fillStyle = "#145c35";
+
+    for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size + i * 25);
+        ctx.lineTo(x - size * 0.4, y + i * 15);
+        ctx.lineTo(x + size * 0.4, y + i * 15);
+        ctx.closePath();
+        ctx.fill();
+    }
+}
+
+// Птахи
+function drawBird(x, y) {
+    ctx.strokeStyle = "#263746";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 8, y - 12, x + 15, y);
+    ctx.quadraticCurveTo(x + 22, y - 12, x + 30, y);
+    ctx.stroke();
+}
+
+// Квіти
+function drawFlowers() {
+    for (let i = 0; i < 40; i++) {
+        let x = (i * 73) % 790 + 5;
+        let y = 490 + (i * 31) % 100;
+
+        ctx.fillStyle = i % 2 === 0 ? "#ffdf45" : "#ff80b5";
+
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+// Малювання всієї сцени
+function drawScene() {
+    ctx.clearRect(0, 0, 800, 600);
+
+    drawSky();
+    drawSun();
+
+    drawCloud(30 + cloudMove, 100, 20);
+    drawCloud(300 + cloudMove * 0.7, 145, 18);
+    drawCloud(530 + cloudMove * 0.5, 75, 22);
+
+    drawBird(200, 180);
+    drawBird(240, 210);
+    drawBird(580, 190);
+
+    drawMountains();
+    drawGround();
+    drawRoad();
+
+    drawCastle();
+
+    drawTree(100, 410, 75);
+    drawTree(700, 410, 75);
+
+    drawPine(175, 420, 100);
+    drawPine(625, 420, 110);
+
+    drawFlowers();
+
+    cloudMove += 0.3;
+    flagMove = Math.sin(Date.now() / 300) * 5;
+
+    if (cloudMove > 300) {
+        cloudMove = -200;
+    }
+
+    requestAnimationFrame(drawScene);
+}
+
+// Запуск
+drawScene();
+
+</script>
+
+</body>
+</html>
